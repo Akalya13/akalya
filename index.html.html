@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Registration Form</title>
+  <style>
+    body {
+      background-color: #e6f2ff;
+      font-family: Arial, sans-serif;
+      padding: 30px;
+    }
+    .container {
+      background: white;
+      max-width: 700px;
+      margin: auto;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #005b96;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #3399ff;
+      border-radius: 6px;
+      background-color: #f0f8ff;
+      font-size: 15px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #0066cc;
+    }
+    input.error, select.error, textarea.error {
+      border-color: red;
+      background-color: #ffe6e6;
+    }
+    .error-message {
+      color: red;
+      font-size: 13px;
+      display: none;
+      margin-top: 3px;
+    }
+    .radio-group, .checkbox-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+    .button-group {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      flex: 1;
+      background-color: #007bff;
+      color: white;
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .output-box {
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 8px;
+      background: #f4faff;
+      border: 2px dashed #3399ff;
+    }
+    .output-box h3 {
+      color: #0073e6;
+    }
+    .output-box p {
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Student Registration Form</h2>
+    <form id="regForm" onsubmit="return validateForm()">
+      <!-- Name -->
+      <div class="form-group">
+        <label for="name">Name *</label>
+        <input type="text" id="name" />
+        <div class="error-message" id="err-name">Please enter your name</div>
+      </div>
+
+      <!-- DOB -->
+      <div class="form-group">
+        <label for="dob">Date of Birth (2004 - 2007 only) *</label>
+        <input type="date" id="dob" onchange="calculateAge()" />
+        <div class="error-message" id="err-dob">Year must be 2004–2007 and Age must be 17–21</div>
+      </div>
+
+      <!-- Age -->
+      <div class="form-group">
+        <label for="age">Age</label>
+        <input type="text" id="age" readonly />
+      </div>
+
+      <!-- Gender -->
+      <div class="form-group">
+        <label>Gender *</label>
+        <div class="radio-group">
+          <label><input type="radio" name="gender" value="Male" /> Male</label>
+          <label><input type="radio" name="gender" value="Female" /> Female</label>
+        </div>
+        <div class="error-message" id="err-gender">Please select gender</div>
+      </div>
+
+      <!-- Phone -->
+      <div class="form-group">
+        <label for="phone">Phone Number *</label>
+        <input
+          type="text"
+          id="phone"
+          maxlength="10"
+          oninput="validatePhone(this)"
+          placeholder="10 digit number only"
+        />
+        <div class="error-message" id="err-phone">Enter valid 10-digit phone number</div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email (must end with @gmail.com) *</label>
+        <input type="email" id="email" placeholder="example@gmail.com" />
+        <div class="error-message" id="err-email">
+          Please enter a valid Gmail address (e.g., example@gmail.com)
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="form-group">
+        <label for="address">Address *</label>
+        <textarea id="address" rows="2"></textarea>
+        <div class="error-message" id="err-address">Please enter address</div>
+      </div>
+
+      <!-- Department -->
+      <div class="form-group">
+        <label for="dept">Department *</label>
+        <select id="dept">
+          <option value="">-- Select Department --</option>
+          <option value="CS">Computer Science</option>
+          <option value="ECE">Electronics</option>
+          <option value="ME">Mechanical</option>
+        </select>
+        <div class="error-message" id="err-dept">Please select department</div>
+      </div>
+
+      <!-- Extra Curricular -->
+      <div class="form-group">
+        <label>Extra Curricular Activities</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" value="Sports" /> Sports</label>
+          <label><input type="checkbox" value="Music" /> Music</label>
+          <label><input type="checkbox" value="Art" /> Art</label>
+          <label><input type="checkbox" value="Dance" /> Dance</label>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="button-group">
+        <button type="submit">Submit</button>
+        <button type="button" onclick="resetForm()">Reset</button>
+      </div>
+    </form>
+
+    <!-- Output section -->
+    <div class="output-box" id="output" style="display:none;">
+      <h3>Submitted Details</h3>
+      <div id="outputContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // Disable tab key navigation
+    document.querySelectorAll("input, select, textarea").forEach((field) => {
+      field.addEventListener("keydown", function (e) {
+        if (e.key === "Tab") {
+          e.preventDefault();
+        }
+      });
+    });
+
+    function calculateAge() {
+      const dobInput = document.getElementById("dob");
+      const ageInput = document.getElementById("age");
+      const dobValue = dobInput.value;
+      if (!dobValue) return;
+
+      const dob = new Date(dobValue);
+      const year = dob.getFullYear();
+
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const m = today.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+        age--;
+      }
+
+      if (year >= 2004 && year <= 2007) {
+        ageInput.value = age;
+      } else {
+        ageInput.value = "";
+      }
+    }
+
+    function validatePhone(input) {
+      // Allow only digits
+      input.value = input.value.replace(/[^0-9]/g, "");
+    }
+
+    function resetForm() {
+      document.getElementById("regForm").reset();
+      document.getElementById("age").value = "";
+      document.querySelectorAll(".error-message").forEach((el) => (el.style.display = "none"));
+      document.querySelectorAll(".error").forEach((el) => el.classList.remove("error"));
+      document.getElementById("output").style.display = "none";
+    }
+
+    function validateForm() {
+      let valid = true;
+
+      // Required fields except gender & age
+      const fields = [
+        { id: "name", err: "err-name" },
+        { id: "dob", err: "err-dob" },
+        { id: "phone", err: "err-phone" },
+        { id: "email", err: "err-email" },
+        { id: "address", err: "err-address" },
+        { id: "dept", err: "err-dept" },
+      ];
+
+      fields.forEach((f) => {
+        const el = document.getElementById(f.id);
+        const error = document.getElementById(f.err);
+        if (!el.value.trim()) {
+          el.classList.add("error");
+          error.style.display = "block";
+          valid = false;
+        } else {
+          el.classList.remove("error");
+          error.style.display = "none";
+        }
+      });
+
+      // DOB + Age validation
+      const dobInput = document.getElementById("dob");
+      const dob = new Date(dobInput.value);
+      const year = dob.getFullYear();
+      const age = parseInt(document.getElementById("age").value);
+      const errDob = document.getElementById("err-dob");
+
+      if (!(year >= 2004 && year <= 2007) || isNaN(age) || age < 17 || age > 21) {
+        dobInput.classList.add("error");
+        errDob.style.display = "block";
+        valid = false;
+      } else {
+        dobInput.classList.remove("error");
+        errDob.style.display = "none";
+      }
+
+      // Gender validation
+      const gender = document.querySelector('input[name="gender"]:checked');
+      const errGender = document.getElementById("err-gender");
+      if (!gender) {
+        errGender.style.display = "block";
+        valid = false;
+      } else {
+        errGender.style.display = "none";
+      }
+
+      // Phone number validation length
+      const phone = document.getElementById("phone");
+      const errPhone = document.getElementById("err-phone");
+      if (phone.value.length !== 10) {
+        phone.classList.add("error");
+        errPhone.style.display = "block";
+        valid = false;
+      }
+
+      // Email validation ends with @gmail.com
+      const email = document.getElementById("email");
+      const emailError = document.getElementById("err-email");
+      if (!email.value.trim() || !email.value.endsWith("@gmail.com")) {
+        email.classList.add("error");
+        emailError.textContent = "Please enter a valid Gmail address (e.g., example@gmail.com)";
+        emailError.style.display = "block";
+        valid = false;
+      } else {
+        email.classList.remove("error");
+        emailError.style.display = "none";
+      }
+
+      if (valid) showOutput();
+
+      return false; // Prevent actual form submission
+    }
+
+    function showOutput() {
+      const name = document.getElementById("name").value;
+      const dob = document.getElementById("dob").value;
+      const age = document.getElementById("age").value;
+      const gender = document.querySelector('input[name="gender"]:checked')?.value;
+      const phone = document.getElementById("phone").value;
+      const email = document.getElementById("email").value;
+      const address = document.getElementById("address").value;
+      const dept = document.getElementById("dept").value;
+
+      const activities =
+        Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+          .map((cb) => cb.value)
+          .join(", ") || "None";
+
+      const content = `
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Date of Birth:</strong> ${dob}</p>
+        <p><strong>Age:</strong> ${age}</p>
+        <p><strong>Gender:</strong> ${gender}</p>
+        <p><strong>Phone:</strong> ${phone}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Address:</strong> ${address}</p>
+        <p><strong>Department:</strong> ${dept}</p>
+        <p><strong>Extra Curricular Activities:</strong> ${activities}</p>
+      `;
+
+      document.getElementById("outputContent").innerHTML = content;
+      document.getElementById("output").style.display = "block";
+    }
+  </script>
+</body>
+</html>
